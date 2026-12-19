@@ -26,12 +26,17 @@ class MainActivity : AppCompatActivity() {
     private lateinit var store: SongStore
     private lateinit var list: LinearLayout
     private lateinit var search: EditText
+    private lateinit var countText: TextView
 
     private val navy = Color.rgb(15, 31, 52)
     private val gold = Color.rgb(218, 179, 105)
     private val paper = Color.rgb(246, 247, 250)
     private val ink = Color.rgb(32, 43, 57)
     private val muted = Color.rgb(112, 123, 137)
+    private val blue = Color.rgb(45, 105, 155)
+    private val green = Color.rgb(70, 125, 95)
+    private val red = Color.rgb(170, 65, 65)
+    private val purple = Color.rgb(105, 91, 145)
 
     private var selectedSongId: Long? = null
 
@@ -44,7 +49,6 @@ class MainActivity : AppCompatActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-
         store = SongStore(this)
         buildUi()
         refresh()
@@ -58,9 +62,7 @@ class MainActivity : AppCompatActivity() {
         return GradientDrawable().apply {
             setColor(color)
             cornerRadius = radius
-            if (strokeColor != null) {
-                setStroke(1, strokeColor)
-            }
+            if (strokeColor != null) setStroke(1, strokeColor)
         }
     }
 
@@ -86,12 +88,12 @@ class MainActivity : AppCompatActivity() {
     ): TextView {
         return TextView(this).apply {
             text = label
-            textSize = 14f
+            textSize = 13f
             setTextColor(textColor)
             gravity = Gravity.CENTER
-            setPadding(16, 13, 16, 13)
+            setPadding(10, 13, 10, 13)
             setTypeface(null, Typeface.BOLD)
-            setBackground(rounded(backgroundColor, 14f))
+            setBackground(rounded(backgroundColor, 13f))
             isClickable = true
             isFocusable = true
             setOnClickListener { action() }
@@ -104,149 +106,179 @@ class MainActivity : AppCompatActivity() {
             setBackgroundColor(paper)
         }
 
+        val scroll = ScrollView(this).apply {
+            isFillViewport = true
+        }
+
+        val content = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+        }
+
+        // HEADER
         val header = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
-            setPadding(22, 25, 22, 22)
+            setPadding(23, 30, 23, 25)
             setBackground(rounded(navy, 0f))
         }
 
         header.addView(
-            text("TONONKIRA", 27f, Color.WHITE, true)
+            text("A.P.T.M.", 13f, gold, true)
         )
 
         header.addView(
-            text("A.P.T.M.  •  Tranombokin-kira", 14f, gold)
+            text("TONONKIRA", 29f, Color.WHITE, true).apply {
+                setPadding(0, 5, 0, 3)
+            }
+        )
+
+        header.addView(
+            text("Tranombokin-kira", 16f, gold, true)
         )
 
         header.addView(
             text(
-                "Mitahiry sy mampiseho ny tononkira",
+                "Mitahiry • Mamaky • Mampiseho",
                 13f,
                 Color.LTGRAY
             ).apply {
-                setPadding(0, 8, 0, 0)
+                setPadding(0, 12, 0, 0)
             }
         )
 
-        root.addView(
-            header,
-            LinearLayout.LayoutParams(
-                ViewGroup.LayoutParams.MATCH_PARENT,
-                ViewGroup.LayoutParams.WRAP_CONTENT
-            )
+        content.addView(header, matchParams())
+
+        val main = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            setPadding(18, 19, 18, 25)
+        }
+
+        // SONG COUNT
+        val countCard = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            setPadding(17, 15, 17, 15)
+            setBackground(rounded(Color.WHITE, 16f))
+            elevation = 2f
+        }
+
+        countCard.addView(
+            text("TRANOMBOKIN-KIRA", 11f, muted, true)
         )
 
-        val content = LinearLayout(this).apply {
-            orientation = LinearLayout.VERTICAL
-            setPadding(18, 16, 18, 20)
+        countText = text("0 hira voatahiry", 20f, navy, true).apply {
+            setPadding(0, 5, 0, 0)
         }
+
+        countCard.addView(countText)
+        main.addView(countCard, matchParams())
+
+        // SEARCH
+        main.addView(
+            text("Fikarohana", 15f, navy, true).apply {
+                setPadding(2, 20, 0, 8)
+            }
+        )
 
         search = EditText(this).apply {
-            hint = "Mitady hira..."
+            hint = "⌕  Mitady hira na teny..."
             textSize = 15f
             isSingleLine = true
-            setPadding(15, 12, 15, 12)
-            setBackground(rounded(Color.WHITE, 14f, Color.LTGRAY))
+            setPadding(16, 13, 16, 13)
+            setTextColor(ink)
+            setHintTextColor(muted)
+            setBackground(rounded(Color.WHITE, 14f, Color.rgb(225, 229, 235)))
         }
 
-        content.addView(
-            search,
-            LinearLayout.LayoutParams(
-                ViewGroup.LayoutParams.MATCH_PARENT,
-                ViewGroup.LayoutParams.WRAP_CONTENT
-            )
-        )
+        main.addView(search, matchParams())
 
         search.addTextChangedListener(object :
             android.text.TextWatcher {
             override fun beforeTextChanged(
-                s: CharSequence?,
-                start: Int,
-                count: Int,
-                after: Int
+                s: CharSequence?, start: Int, count: Int, after: Int
             ) {}
 
             override fun onTextChanged(
-                s: CharSequence?,
-                start: Int,
-                before: Int,
-                count: Int
+                s: CharSequence?, start: Int, before: Int, count: Int
             ) {
                 refresh()
             }
 
-            override fun afterTextChanged(
-                s: android.text.Editable?
-            ) {}
+            override fun afterTextChanged(s: android.text.Editable?) {}
         })
 
-        val actions = LinearLayout(this).apply {
-            orientation = LinearLayout.VERTICAL
-            setPadding(0, 14, 0, 12)
-        }
-
-        actions.addView(
-            button("＋  Hanampy hira", navy) {
+        // ADD SONG
+        main.addView(
+            button("＋   HANAMPY HIRA VAOVAO", navy) {
                 editSong(null)
             },
+            LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT,
+                ViewGroup.LayoutParams.WRAP_CONTENT
+            ).apply {
+                topMargin = 15
+            }
+        )
+
+        // IMPORT SECTION
+        main.addView(
+            text("FAMPIDIRANA TONONKIRA", 13f, navy, true).apply {
+                setPadding(2, 24, 0, 10)
+            }
+        )
+
+        val importRow1 = LinearLayout(this).apply {
+            orientation = LinearLayout.HORIZONTAL
+        }
+
+        importRow1.addView(
+            button("▤  Word", blue) { pick(PICK_DOCX) },
+            weightedParams()
+        )
+        importRow1.addView(space(8))
+        importRow1.addView(
+            button("▤  PDF", blue) { pick(PICK_PDF) },
+            weightedParams()
+        )
+
+        main.addView(importRow1, matchParams())
+
+        val importRow2 = LinearLayout(this).apply {
+            orientation = LinearLayout.HORIZONTAL
+            setPadding(0, 8, 0, 0)
+        }
+
+        importRow2.addView(
+            button("▧  OCR SARY", green) { pick(PICK_IMAGE) },
             matchParams()
         )
 
-        val row1 = LinearLayout(this).apply {
+        main.addView(importRow2, matchParams())
+
+        // SONG LIST
+        val section = LinearLayout(this).apply {
             orientation = LinearLayout.HORIZONTAL
-            setPadding(0, 9, 0, 0)
+            gravity = Gravity.CENTER_VERTICAL
+            setPadding(2, 27, 2, 12)
         }
 
-        row1.addView(
-            button("Import Word", Color.rgb(45, 105, 155)) {
-                pick(PICK_DOCX)
-            },
-            weightedParams()
+        section.addView(
+            text("LISITRY NY HIRA", 17f, navy, true),
+            LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f)
         )
 
-        row1.addView(space(8))
-
-        row1.addView(
-            button("Import PDF", Color.rgb(45, 105, 155)) {
-                pick(PICK_PDF)
-            },
-            weightedParams()
+        section.addView(
+            text("A.P.T.M.", 11f, muted, true)
         )
 
-        actions.addView(row1, matchParams())
-
-        val row2 = LinearLayout(this).apply {
-            orientation = LinearLayout.HORIZONTAL
-            setPadding(0, 9, 0, 0)
-        }
-
-        row2.addView(
-            button("OCR sary", Color.rgb(70, 125, 95)) {
-                pick(PICK_IMAGE)
-            },
-            weightedParams()
-        )
-
-        actions.addView(row2, matchParams())
-
-        content.addView(actions)
-
-        content.addView(
-            text("LISITRY NY HIRA", 17f, navy, true).apply {
-                setPadding(0, 12, 0, 12)
-            }
-        )
+        main.addView(section, matchParams())
 
         list = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
         }
 
-        content.addView(list)
+        main.addView(list, matchParams())
 
-        val scroll = ScrollView(this).apply {
-            isFillViewport = true
-            addView(content)
-        }
+        content.addView(main, matchParams())
+        scroll.addView(content)
 
         root.addView(
             scroll,
@@ -288,17 +320,32 @@ class MainActivity : AppCompatActivity() {
 
         val query = if (::search.isInitialized) {
             search.text.toString().trim()
-        } else {
-            ""
+        } else ""
+
+        val allSongs = store.all()
+
+        if (::countText.isInitialized) {
+            countText.text = "${allSongs.size} hira voatahiry"
         }
 
-        val songs = store.all().filter {
+        val songs = allSongs.filter {
             it.title.contains(query, ignoreCase = true) ||
                 it.lyrics.contains(query, ignoreCase = true)
         }.sortedBy { it.title.lowercase() }
 
         if (songs.isEmpty()) {
-            list.addView(
+            val empty = LinearLayout(this).apply {
+                orientation = LinearLayout.VERTICAL
+                gravity = Gravity.CENTER
+                setPadding(20, 35, 20, 35)
+                setBackground(rounded(Color.WHITE, 16f))
+            }
+
+            empty.addView(
+                text("♫", 34f, gold, true)
+            )
+
+            empty.addView(
                 text(
                     if (query.isEmpty())
                         "Mbola tsy misy hira voatahiry."
@@ -308,71 +355,79 @@ class MainActivity : AppCompatActivity() {
                     muted
                 ).apply {
                     gravity = Gravity.CENTER
-                    setPadding(12, 30, 12, 30)
+                    setPadding(0, 10, 0, 0)
                 }
             )
+
+            list.addView(empty)
             return
         }
 
-        songs.forEach { song ->
+        songs.forEachIndexed { index, song ->
             val card = LinearLayout(this).apply {
                 orientation = LinearLayout.VERTICAL
-                setPadding(16, 15, 16, 15)
-                setBackground(rounded(Color.WHITE, 16f))
+                setPadding(16, 16, 16, 16)
+                setBackground(rounded(Color.WHITE, 17f))
                 elevation = 2f
             }
 
+            val number = text(
+                "HIRA ${index + 1}",
+                10f,
+                gold,
+                true
+            )
+
+            card.addView(number)
+
             card.addView(
-                text(song.title, 18f, navy, true)
+                text(song.title, 18f, navy, true).apply {
+                    setPadding(0, 5, 0, 0)
+                }
             )
 
             val preview = song.lyrics
                 .replace("\n", " ")
                 .trim()
-                .take(120)
+                .take(110)
 
             card.addView(
                 text(
-                    if (preview.isEmpty()) "Tsy mbola misy tononkira."
-                    else preview,
+                    if (preview.isEmpty())
+                        "Tsy mbola misy tononkira."
+                    else
+                        preview + if (song.lyrics.length > 110) "..." else "",
                     13f,
                     muted
                 ).apply {
-                    setPadding(0, 7, 0, 10)
+                    setPadding(0, 8, 0, 10)
                 }
             )
 
             if (!song.audioUri.isNullOrBlank()) {
                 card.addView(
-                    text("♪ Misy rakitra audio", 12f, muted)
+                    text("♪  Misy rakitra audio mifandray", 12f, green)
                         .apply {
-                            setPadding(0, 0, 0, 8)
+                            setPadding(0, 0, 0, 9)
                         }
                 )
             }
 
-            val row = LinearLayout(this).apply {
+            val row1 = LinearLayout(this).apply {
                 orientation = LinearLayout.HORIZONTAL
-                gravity = Gravity.CENTER_VERTICAL
             }
 
-            row.addView(
-                button("Vakio", navy) {
-                    showLyrics(song)
-                },
+            row1.addView(
+                button("Vakio", navy) { showLyrics(song) },
+                weightedParams()
+            )
+            row1.addView(space(7))
+            row1.addView(
+                button("Projection", blue) { project(song) },
                 weightedParams()
             )
 
-            row.addView(space(6))
-
-            row.addView(
-                button("Projection", Color.rgb(45, 105, 155)) {
-                    project(song)
-                },
-                weightedParams()
-            )
-
-            card.addView(row, matchParams())
+            card.addView(row1, matchParams())
 
             val row2 = LinearLayout(this).apply {
                 orientation = LinearLayout.HORIZONTAL
@@ -380,37 +435,25 @@ class MainActivity : AppCompatActivity() {
             }
 
             row2.addView(
-                button("Hanova", Color.rgb(70, 125, 95)) {
-                    editSong(song)
-                },
+                button("Hanova", green) { editSong(song) },
                 weightedParams()
             )
-
             row2.addView(space(6))
-
             row2.addView(
-                button("Audio", Color.rgb(105, 91, 145)) {
-                    chooseAudio(song)
-                },
+                button("Audio", purple) { chooseAudio(song) },
                 weightedParams()
             )
-
             row2.addView(space(6))
-
             row2.addView(
-                button("Fafao", Color.rgb(170, 65, 65)) {
-                    confirmDelete(song)
-                },
+                button("Fafao", red) { confirmDelete(song) },
                 weightedParams()
             )
 
             card.addView(row2, matchParams())
 
-            val params = LinearLayout.LayoutParams(
-                ViewGroup.LayoutParams.MATCH_PARENT,
-                ViewGroup.LayoutParams.WRAP_CONTENT
-            )
-            params.bottomMargin = 12
+            val params = matchParams().apply {
+                bottomMargin = 13
+            }
 
             list.addView(card, params)
         }
@@ -418,6 +461,7 @@ class MainActivity : AppCompatActivity() {
 
     private fun showLyrics(song: Song) {
         val body = ScrollView(this)
+
         val content = TextView(this).apply {
             text = song.lyrics.ifBlank { "Tsy mbola misy tononkira." }
             textSize = 18f
@@ -432,9 +476,7 @@ class MainActivity : AppCompatActivity() {
             .setTitle(song.title)
             .setView(body)
             .setPositiveButton("Akatona", null)
-            .setNeutralButton("Projection") { _, _ ->
-                project(song)
-            }
+            .setNeutralButton("Projection") { _, _ -> project(song) }
             .show()
     }
 
@@ -470,9 +512,7 @@ class MainActivity : AppCompatActivity() {
                 LinearLayout.LayoutParams(
                     ViewGroup.LayoutParams.MATCH_PARENT,
                     280
-                ).apply {
-                    topMargin = 12
-                }
+                ).apply { topMargin = 12 }
             )
         }
 
@@ -575,9 +615,7 @@ class MainActivity : AppCompatActivity() {
                 uri,
                 Intent.FLAG_GRANT_READ_URI_PERMISSION
             )
-        } catch (_: Exception) {
-            // Tsy ny mpamatsy rakitra rehetra no manohana izany.
-        }
+        } catch (_: Exception) {}
 
         when (requestCode) {
             PICK_IMAGE -> runOcr(uri)
@@ -599,17 +637,10 @@ class MainActivity : AppCompatActivity() {
             return
         }
 
-        val song = store.all().firstOrNull { it.id == id }
-
-        if (song == null) return
+        val song = store.all().firstOrNull { it.id == id } ?: return
 
         store.save(
-            Song(
-                song.id,
-                song.title,
-                song.lyrics,
-                uri.toString()
-            )
+            Song(song.id, song.title, song.lyrics, uri.toString())
         )
 
         refresh()
@@ -617,9 +648,7 @@ class MainActivity : AppCompatActivity() {
         AlertDialog.Builder(this)
             .setTitle("Audio nampidirina")
             .setMessage("Tafiditra amin'ny hira ${song.title} ny rakitra audio.")
-            .setPositiveButton("Hihaino") { _, _ ->
-                playAudio(uri)
-            }
+            .setPositiveButton("Hihaino") { _, _ -> playAudio(uri) }
             .setNegativeButton("Akatona", null)
             .show()
     }
@@ -650,177 +679,4 @@ class MainActivity : AppCompatActivity() {
         } catch (_: Exception) {
             Toast.makeText(
                 this,
-                "Tsy misy application afaka manokatra PDF.",
-                Toast.LENGTH_LONG
-            ).show()
-        }
-    }
-
-    private fun runOcr(uri: Uri) {
-        try {
-            val image = InputImage.fromFilePath(this, uri)
-            val recognizer = TextRecognition.getClient(
-                TextRecognizerOptions.DEFAULT_OPTIONS
-            )
-
-            Toast.makeText(
-                this,
-                "Mamaky ny soratra amin'ny sary...",
-                Toast.LENGTH_SHORT
-            ).show()
-
-            recognizer.process(image)
-                .addOnSuccessListener { result ->
-                    recognizer.close()
-
-                    val extracted = result.text.trim()
-
-                    if (extracted.isBlank()) {
-                        Toast.makeText(
-                            this,
-                            "Tsy nahitana soratra tamin'ilay sary.",
-                            Toast.LENGTH_LONG
-                        ).show()
-                    } else {
-                        editSong(
-                            Song(
-                                System.currentTimeMillis(),
-                                "",
-                                extracted
-                            )
-                        )
-                    }
-                }
-                .addOnFailureListener {
-                    recognizer.close()
-                    Toast.makeText(
-                        this,
-                        "Tsy nahomby ny famakiana sary.",
-                        Toast.LENGTH_LONG
-                    ).show()
-                }
-        } catch (_: Exception) {
-            Toast.makeText(
-                this,
-                "Tsy afaka mamaky io sary io.",
-                Toast.LENGTH_LONG
-            ).show()
-        }
-    }
-
-    private fun importDocx(uri: Uri) {
-        try {
-            val input = contentResolver.openInputStream(uri)
-                ?: throw Exception("Tsy afaka mamaky ilay rakitra.")
-
-            val zip = ZipInputStream(input)
-            var documentText = ""
-
-            while (true) {
-                val entry = zip.nextEntry ?: break
-
-                if (entry.name == "word/document.xml") {
-                    val bytes = zip.readBytes()
-                    documentText = extractDocxText(bytes)
-                    break
-                }
-
-                zip.closeEntry()
-            }
-
-            zip.close()
-
-            if (documentText.isBlank()) {
-                Toast.makeText(
-                    this,
-                    "Tsy nahitana tononkira tao amin'ilay Word.",
-                    Toast.LENGTH_LONG
-                ).show()
-                return
-            }
-
-            val filename = getFileName(uri)
-            val title = filename
-                .substringBeforeLast(".")
-                .ifBlank { "Hira vaovao" }
-
-            editSong(
-                Song(
-                    System.currentTimeMillis(),
-                    title,
-                    documentText
-                )
-            )
-
-        } catch (e: Exception) {
-            Toast.makeText(
-                this,
-                "Tsy nahomby ny import Word: ${e.message}",
-                Toast.LENGTH_LONG
-            ).show()
-        }
-    }
-
-    private fun extractDocxText(bytes: ByteArray): String {
-        val factory = DocumentBuilderFactory.newInstance()
-        factory.isNamespaceAware = false
-
-        val builder = factory.newDocumentBuilder()
-        val document = builder.parse(ByteArrayInputStream(bytes))
-
-        val paragraphs = document.getElementsByTagName("w:p")
-        val output = StringBuilder()
-
-        for (i in 0 until paragraphs.length) {
-            val paragraph = paragraphs.item(i)
-            val line = StringBuilder()
-
-            fun walk(node: org.w3c.dom.Node) {
-                if (
-                    node.nodeName.endsWith(":t") ||
-                    node.nodeName == "w:t"
-                ) {
-                    line.append(node.textContent ?: "")
-                }
-
-                for (j in 0 until node.childNodes.length) {
-                    walk(node.childNodes.item(j))
-                }
-            }
-
-            walk(paragraph)
-
-            if (line.isNotEmpty()) {
-                output.append(line).append('\n')
-            }
-        }
-
-        return output.toString().trim()
-    }
-
-    private fun getFileName(uri: Uri): String {
-        var name = "Hira vaovao"
-
-        val cursor = contentResolver.query(
-            uri,
-            null,
-            null,
-            null,
-            null
-        )
-
-        cursor?.use {
-            if (it.moveToFirst()) {
-                val index = it.getColumnIndex(
-                    android.provider.OpenableColumns.DISPLAY_NAME
-                )
-
-                if (index >= 0) {
-                    name = it.getString(index) ?: name
-                }
-            }
-        }
-
-        return name
-    }
-}
+               
