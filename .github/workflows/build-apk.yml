@@ -1,3 +1,4 @@
+
 name: Build TONONKIRA APTM APK
 
 on:
@@ -41,6 +42,18 @@ jobs:
           echo "PROJECT_DIR=$PROJECT_DIR" >> "$GITHUB_ENV"
           echo "Projet: $PROJECT_DIR"
 
+      - name: Apply professional home screen
+        run: |
+          MAIN_KT=$(find "$PROJECT_DIR/app/src/main" -type f -name "MainActivity.kt" | head -n 1)
+
+          if [ -z "$MAIN_KT" ]; then
+            echo "ERROR: MainActivity.kt introuvable"
+            exit 1
+          fi
+
+          cp MainActivity.kt "$MAIN_KT"
+          echo "Design professionnel appliqué à $MAIN_KT"
+
       - name: Fix Java and Kotlin targets
         run: |
           APP_GRADLE="$PROJECT_DIR/app/build.gradle.kts"
@@ -64,8 +77,8 @@ jobs:
                   applicationId = "mg.aptm.tononkira"
                   minSdk = 26
                   targetSdk = 35
-                  versionCode = 1
-                  versionName = "1.0"
+                  versionCode = 2
+                  versionName = "1.1"
               }
 
               compileOptions {
