@@ -1,3 +1,4 @@
+
 name: Build TONONKIRA APTM APK
 
 on:
@@ -54,7 +55,7 @@ jobs:
 
       - name: Build APK
         run: |
-          cat > force-java17.gradle <<'EOF'
+          cat > "$GITHUB_WORKSPACE/force-java17.gradle" <<'EOF'
           allprojects {
               tasks.withType(org.gradle.api.tasks.compile.JavaCompile).configureEach {
                   sourceCompatibility = JavaVersion.VERSION_17.toString()
@@ -63,12 +64,18 @@ jobs:
           }
           EOF
 
-          gradle -I force-java17.gradle -p "$PROJECT_DIR" assembleDebug --stacktrace
+          gradle -I "$GITHUB_WORKSPACE/force-java17.gradle" -p "$PROJECT_DIR" assembleDebug --stacktrace
 
       - name: Verify APK
         run: |
-          find "$PROJECT_DIR" -type f -name "*.apk" -print
-          test -n "$(find "$PROJECT_DIR" -type f -name "*.apk" -print -quit)"
+          APK=$(find "$PROJECT_DIR" -type f -name "*.apk" -print -quit)
+
+          if [ -z "$APK" ]; then
+            echo "ERROR: APK tsy hita"
+            exit 1
+          fi
+
+          echo "APK vita: $APK"
 
       - name: Upload APK
         uses: actions/upload-artifact@v4
