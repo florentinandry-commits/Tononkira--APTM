@@ -1,4 +1,3 @@
-
 name: Build TONONKIRA APTM APK
 
 on:
@@ -42,29 +41,54 @@ jobs:
           echo "PROJECT_DIR=$PROJECT_DIR" >> "$GITHUB_ENV"
           echo "Projet: $PROJECT_DIR"
 
-      - name: Align Java and Kotlin JVM targets
+      - name: Fix Java and Kotlin targets
         run: |
-          cat > "$GITHUB_WORKSPACE/align-jvm.gradle" <<'EOF'
-          gradle.allprojects { project ->
-              project.tasks.configureEach { task ->
-                  def taskType = task.class.name
+          APP_GRADLE="$PROJECT_DIR/app/build.gradle.kts"
 
-                  if (taskType.contains("JavaCompile")) {
-                      task.sourceCompatibility = "17"
-                      task.targetCompatibility = "17"
-                  }
+          if [ ! -f "$APP_GRADLE" ]; then
+            echo "ERROR: app/build.gradle.kts introuvable"
+            exit 1
+          fi
 
-                  if (taskType.contains("KotlinCompile")) {
-                      task.kotlinOptions.jvmTarget = "17"
-                  }
+          cat > "$APP_GRADLE" <<'EOF'
+          plugins {
+              id("com.android.application")
+              id("org.jetbrains.kotlin.android")
+          }
+
+          android {
+              namespace = "mg.aptm.tononkira"
+              compileSdk = 35
+
+              defaultConfig {
+                  applicationId = "mg.aptm.tononkira"
+                  minSdk = 26
+                  targetSdk = 35
+                  versionCode = 1
+                  versionName = "1.0"
               }
+
+              compileOptions {
+                  sourceCompatibility = JavaVersion.VERSION_17
+                  targetCompatibility = JavaVersion.VERSION_17
+              }
+
+              kotlinOptions {
+                  jvmTarget = "17"
+              }
+          }
+
+          dependencies {
+              implementation("androidx.core:core-ktx:1.15.0")
+              implementation("androidx.appcompat:appcompat:1.7.0")
+              implementation("com.google.android.material:material:1.12.0")
+              implementation("com.google.mlkit:text-recognition:16.0.1")
           }
           EOF
 
       - name: Build APK
         run: |
-          gradle -I "$GITHUB_WORKSPACE/align-jvm.gradle" \
-            -p "$PROJECT_DIR" assembleDebug --stacktrace
+          gradle -p "$PROJECT_DIR" assembleDebug --stacktrace
 
       - name: Verify APK
         run: |
