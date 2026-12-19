@@ -21,7 +21,7 @@ jobs:
           distribution: temurin
           java-version: '17'
 
-      - name: Setup Gradle 8.9
+      - name: Setup Gradle
         uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: '8.9'
@@ -40,35 +40,33 @@ jobs:
 
           PROJECT_DIR=$(dirname "$SETTINGS_FILE")
           echo "PROJECT_DIR=$PROJECT_DIR" >> "$GITHUB_ENV"
+          echo "Projet: $PROJECT_DIR"
 
-          echo "Projet hita tao amin'ny: $PROJECT_DIR"
-
-      - name: Fix Java and Kotlin targets
+      - name: Force Java and Kotlin JVM 1.8
         run: |
-          find "$PROJECT_DIR" -type f \( -name build.gradle -o -name build.gradle.kts \) -exec sed -i \
-            -e 's/VERSION_1_8/VERSION_17/g' \
-            -e 's/jvmTarget = "1.8"/jvmTarget = "17"/g' \
-            -e "s/jvmTarget = '1.8'/jvmTarget = '17'/g" {} \;
+          cat > "$GITHUB_WORKSPACE/force-jvm8.gradle" <<'EOF'
+          gradle.projectsEvaluated {
+              allprojects {
+                  tasks.withType(org.gradle.api.tasks.compile.JavaCompile).configureEach {
+                      sourceCompatibility = "1.8"
+                      targetCompatibility = "1.8"
+                  }
 
-          echo "Fichier Gradle hita:"
-          find "$PROJECT_DIR" -name "build.gradle*" -print
-
-      - name: Build APK
-        run: |
-          cat > "$GITHUB_WORKSPACE/force-java17.gradle" <<'EOF'
-          allprojects {
-              tasks.withType(org.gradle.api.tasks.compile.JavaCompile).configureEach {
-                  sourceCompatibility = JavaVersion.VERSION_17.toString()
-                  targetCompatibility = JavaVersion.VERSION_17.toString()
+                  tasks.withType(org.jetbrains.kotlin.gradle.tasks.KotlinCompile).configureEach {
+                      kotlinOptions.jvmTarget = "1.8"
+                  }
               }
           }
           EOF
 
-          gradle -I "$GITHUB_WORKSPACE/force-java17.gradle" -p "$PROJECT_DIR" assembleDebug --stacktrace
+      - name: Build APK
+        run: |
+          gradle -I "$GITHUB_WORKSPACE/force-jvm8.gradle" \
+            -p "$PROJECT_DIR" assembleDebug --stacktrace
 
       - name: Verify APK
         run: |
-          APK=$(find "$PROJECT_DIR" -type f -name "*.apk" -print -quit)
+          APK=$(find "$PROJECT_DIR" -type f -name "app-debug.apk" -print -quit)
 
           if [ -z "$APK" ]; then
             echo "ERROR: APK tsy hita"
@@ -81,5 +79,5 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: TONONKIRA-APTM-APK
-          path: ${{ env.PROJECT_DIR }}/app/build/outputs/apk/debug/*.apk
+          path: ${{ env.PROJECT_DIR }}/app/build/outputs/apk/debug/app-debug.apk
           if-no-files-found: error
