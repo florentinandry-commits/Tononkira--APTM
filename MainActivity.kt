@@ -432,24 +432,42 @@ class MainActivity : AppCompatActivity() {
         }
     }
 
+    // FONCTION NOHATSARAINA: FAMAKIANA TONONKIRA
     private fun showLyrics(song: Song) {
-        val body = ScrollView(this)
-
         val content = TextView(this).apply {
-            text = song.lyrics.ifBlank { "Tsy mbola misy tononkira." }
-            textSize = 18f
-            setTextColor(ink)
-            setPadding(20, 15, 20, 15)
-            setLineSpacing(8f, 1f)
+            text = song.lyrics.ifBlank {
+                "Tsy mbola misy tononkira."
+            }
+
+            textSize = 20f
+            setTextColor(Color.BLACK)
+            setBackgroundColor(Color.WHITE)
+            setPadding(22, 22, 22, 22)
+            setLineSpacing(10f, 1.15f)
+            gravity = Gravity.START
+            setTextIsSelectable(true)
         }
 
-        body.addView(content)
+        val body = ScrollView(this).apply {
+            setBackgroundColor(Color.WHITE)
+            isFillViewport = true
+
+            addView(
+                content,
+                ScrollView.LayoutParams(
+                    ViewGroup.LayoutParams.MATCH_PARENT,
+                    ViewGroup.LayoutParams.WRAP_CONTENT
+                )
+            )
+        }
 
         AlertDialog.Builder(this)
             .setTitle(song.title)
             .setView(body)
             .setPositiveButton("Akatona", null)
-            .setNeutralButton("Projection") { _, _ -> project(song) }
+            .setNeutralButton("Projection") { _, _ ->
+                project(song)
+            }
             .show()
     }
 
