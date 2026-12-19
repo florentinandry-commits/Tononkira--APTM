@@ -432,7 +432,7 @@ class MainActivity : AppCompatActivity() {
         }
     }
 
-    // FONCTION NOHATSARAINA: FAMAKIANA TONONKIRA
+    // FAMAKIANA TONONKIRA - FANITSANA LAYOUT PARAMS
     private fun showLyrics(song: Song) {
         val content = TextView(this).apply {
             text = song.lyrics.ifBlank {
@@ -454,7 +454,7 @@ class MainActivity : AppCompatActivity() {
 
             addView(
                 content,
-                ScrollView.LayoutParams(
+                FrameLayout.LayoutParams(
                     ViewGroup.LayoutParams.MATCH_PARENT,
                     ViewGroup.LayoutParams.WRAP_CONTENT
                 )
