@@ -114,16 +114,13 @@ class MainActivity : AppCompatActivity() {
             orientation = LinearLayout.VERTICAL
         }
 
-        // HEADER
         val header = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
             setPadding(23, 30, 23, 25)
             setBackground(rounded(navy, 0f))
         }
 
-        header.addView(
-            text("A.P.T.M.", 13f, gold, true)
-        )
+        header.addView(text("A.P.T.M.", 13f, gold, true))
 
         header.addView(
             text("TONONKIRA", 29f, Color.WHITE, true).apply {
@@ -131,18 +128,11 @@ class MainActivity : AppCompatActivity() {
             }
         )
 
-        header.addView(
-            text("Tranombokin-kira", 16f, gold, true)
-        )
+        header.addView(text("Tranombokin-kira", 16f, gold, true))
 
         header.addView(
-            text(
-                "Mitahiry • Mamaky • Mampiseho",
-                13f,
-                Color.LTGRAY
-            ).apply {
-                setPadding(0, 12, 0, 0)
-            }
+            text("Mitahiry • Mamaky • Mampiseho", 13f, Color.LTGRAY)
+                .apply { setPadding(0, 12, 0, 0) }
         )
 
         content.addView(header, matchParams())
@@ -152,7 +142,6 @@ class MainActivity : AppCompatActivity() {
             setPadding(18, 19, 18, 25)
         }
 
-        // SONG COUNT
         val countCard = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
             setPadding(17, 15, 17, 15)
@@ -160,9 +149,7 @@ class MainActivity : AppCompatActivity() {
             elevation = 2f
         }
 
-        countCard.addView(
-            text("TRANOMBOKIN-KIRA", 11f, muted, true)
-        )
+        countCard.addView(text("TRANOMBOKIN-KIRA", 11f, muted, true))
 
         countText = text("0 hira voatahiry", 20f, navy, true).apply {
             setPadding(0, 5, 0, 0)
@@ -171,7 +158,6 @@ class MainActivity : AppCompatActivity() {
         countCard.addView(countText)
         main.addView(countCard, matchParams())
 
-        // SEARCH
         main.addView(
             text("Fikarohana", 15f, navy, true).apply {
                 setPadding(2, 20, 0, 8)
@@ -185,13 +171,14 @@ class MainActivity : AppCompatActivity() {
             setPadding(16, 13, 16, 13)
             setTextColor(ink)
             setHintTextColor(muted)
-            setBackground(rounded(Color.WHITE, 14f, Color.rgb(225, 229, 235)))
+            setBackground(
+                rounded(Color.WHITE, 14f, Color.rgb(225, 229, 235))
+            )
         }
 
         main.addView(search, matchParams())
 
-        search.addTextChangedListener(object :
-            android.text.TextWatcher {
+        search.addTextChangedListener(object : android.text.TextWatcher {
             override fun beforeTextChanged(
                 s: CharSequence?, start: Int, count: Int, after: Int
             ) {}
@@ -205,7 +192,6 @@ class MainActivity : AppCompatActivity() {
             override fun afterTextChanged(s: android.text.Editable?) {}
         })
 
-        // ADD SONG
         main.addView(
             button("＋   HANAMPY HIRA VAOVAO", navy) {
                 editSong(null)
@@ -218,7 +204,6 @@ class MainActivity : AppCompatActivity() {
             }
         )
 
-        // IMPORT SECTION
         main.addView(
             text("FAMPIDIRANA TONONKIRA", 13f, navy, true).apply {
                 setPadding(2, 24, 0, 10)
@@ -253,7 +238,6 @@ class MainActivity : AppCompatActivity() {
 
         main.addView(importRow2, matchParams())
 
-        // SONG LIST
         val section = LinearLayout(this).apply {
             orientation = LinearLayout.HORIZONTAL
             gravity = Gravity.CENTER_VERTICAL
@@ -262,13 +246,14 @@ class MainActivity : AppCompatActivity() {
 
         section.addView(
             text("LISITRY NY HIRA", 17f, navy, true),
-            LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f)
+            LinearLayout.LayoutParams(
+                0,
+                ViewGroup.LayoutParams.WRAP_CONTENT,
+                1f
+            )
         )
 
-        section.addView(
-            text("A.P.T.M.", 11f, muted, true)
-        )
-
+        section.addView(text("A.P.T.M.", 11f, muted, true))
         main.addView(section, matchParams())
 
         list = LinearLayout(this).apply {
@@ -276,7 +261,6 @@ class MainActivity : AppCompatActivity() {
         }
 
         main.addView(list, matchParams())
-
         content.addView(main, matchParams())
         scroll.addView(content)
 
@@ -341,9 +325,7 @@ class MainActivity : AppCompatActivity() {
                 setBackground(rounded(Color.WHITE, 16f))
             }
 
-            empty.addView(
-                text("♫", 34f, gold, true)
-            )
+            empty.addView(text("♫", 34f, gold, true))
 
             empty.addView(
                 text(
@@ -371,14 +353,7 @@ class MainActivity : AppCompatActivity() {
                 elevation = 2f
             }
 
-            val number = text(
-                "HIRA ${index + 1}",
-                10f,
-                gold,
-                true
-            )
-
-            card.addView(number)
+            card.addView(text("HIRA ${index + 1}", 10f, gold, true))
 
             card.addView(
                 text(song.title, 18f, navy, true).apply {
@@ -407,9 +382,7 @@ class MainActivity : AppCompatActivity() {
             if (!song.audioUri.isNullOrBlank()) {
                 card.addView(
                     text("♪  Misy rakitra audio mifandray", 12f, green)
-                        .apply {
-                            setPadding(0, 0, 0, 9)
-                        }
+                        .apply { setPadding(0, 0, 0, 9) }
                 )
             }
 
@@ -679,7 +652,7 @@ class MainActivity : AppCompatActivity() {
         } catch (_: Exception) {
             Toast.makeText(
                 this,
-                               "Tsy nahita application afaka mamaky PDF.",
+                "Tsy nahita application afaka mamaky PDF.",
                 Toast.LENGTH_LONG
             ).show()
         }
@@ -697,7 +670,11 @@ class MainActivity : AppCompatActivity() {
                     val lyrics = result.text.trim()
 
                     if (lyrics.isBlank()) {
-                        Toast.makeText(this, "Tsy nahitana soratra.", Toast.LENGTH_LONG).show()
+                        Toast.makeText(
+                            this,
+                            "Tsy nahitana soratra tamin'ilay sary.",
+                            Toast.LENGTH_LONG
+                        ).show()
                     } else {
                         editSong(
                             Song(
@@ -707,14 +684,23 @@ class MainActivity : AppCompatActivity() {
                             )
                         )
                     }
+
                     recognizer.close()
                 }
                 .addOnFailureListener {
                     recognizer.close()
-                    Toast.makeText(this, "Tsy nahomby ny famakiana sary.", Toast.LENGTH_LONG).show()
+                    Toast.makeText(
+                        this,
+                        "Tsy nahomby ny famakiana ilay sary.",
+                        Toast.LENGTH_LONG
+                    ).show()
                 }
         } catch (_: Exception) {
-            Toast.makeText(this, "Tsy afaka manokatra ilay sary.", Toast.LENGTH_LONG).show()
+            Toast.makeText(
+                this,
+                "Tsy afaka manokatra ilay sary.",
+                Toast.LENGTH_LONG
+            ).show()
         }
     }
 
@@ -725,31 +711,46 @@ class MainActivity : AppCompatActivity() {
 
             val bytes = input.use { it.readBytes() }
             val zip = ZipInputStream(ByteArrayInputStream(bytes))
+
             var documentXml: String? = null
 
             zip.use { stream ->
                 var entry = stream.nextEntry
+
                 while (entry != null) {
                     if (entry.name == "word/document.xml") {
                         documentXml = stream.readBytes().toString(Charsets.UTF_8)
                         break
                     }
+
                     stream.closeEntry()
                     entry = stream.nextEntry
                 }
             }
 
             if (documentXml == null) {
-                throw Exception("Tsy nahitana soratra Word.")
+                throw Exception("Tsy nahitana tononkira tao amin'ilay Word.")
             }
 
             val factory = DocumentBuilderFactory.newInstance()
-            factory.setFeature("http://apache.org/xml/features/disallow-doctype-decl", true)
-            factory.setFeature("http://xml.org/sax/features/external-general-entities", false)
-            factory.setFeature("http://xml.org/sax/features/external-parameter-entities", false)
+            factory.setFeature(
+                "http://apache.org/xml/features/disallow-doctype-decl",
+                true
+            )
+            factory.setFeature(
+                "http://xml.org/sax/features/external-general-entities",
+                false
+            )
+            factory.setFeature(
+                "http://xml.org/sax/features/external-parameter-entities",
+                false
+            )
 
-            val document = factory.newDocumentBuilder().parse(
-                ByteArrayInputStream(documentXml!!.toByteArray(Charsets.UTF_8))
+            val builder = factory.newDocumentBuilder()
+            val document = builder.parse(
+                ByteArrayInputStream(
+                    documentXml!!.toByteArray(Charsets.UTF_8)
+                )
             )
 
             val paragraphs = document.getElementsByTagName("w:p")
@@ -757,31 +758,35 @@ class MainActivity : AppCompatActivity() {
 
             for (i in 0 until paragraphs.length) {
                 val paragraph = paragraphs.item(i)
+                val children = paragraph.childNodes
                 val line = StringBuilder()
 
                 fun collectText(node: org.w3c.dom.Node) {
-                    if (node.nodeType == org.w3c.dom.Node.ELEMENT_NODE &&
+                    if (
+                        node.nodeType == org.w3c.dom.Node.ELEMENT_NODE &&
                         (node.localName == "t" || node.nodeName == "w:t")
                     ) {
                         line.append(node.textContent)
                     } else {
-                        val children = node.childNodes
-                        for (j in 0 until children.length) {
-                            collectText(children.item(j))
+                        val childNodes = node.childNodes
+
+                        for (j in 0 until childNodes.length) {
+                            collectText(childNodes.item(j))
                         }
                     }
                 }
 
-                val children = paragraph.childNodes
                 for (j in 0 until children.length) {
                     collectText(children.item(j))
                 }
+
                 lines.add(line.toString())
             }
 
             val lyrics = lines.joinToString("\n").trim()
+
             if (lyrics.isBlank()) {
-                throw Exception("Tsy misy tononkira azo alaina.")
+                throw Exception("Tsy misy tononkira azo alaina tao amin'ilay Word.")
             }
 
             editSong(
@@ -791,6 +796,7 @@ class MainActivity : AppCompatActivity() {
                     lyrics = lyrics
                 )
             )
+
         } catch (e: Exception) {
             Toast.makeText(
                 this,
