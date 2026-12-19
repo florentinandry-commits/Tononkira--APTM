@@ -1,4 +1,3 @@
-
 name: Build TONONKIRA APTM APK
 
 on:
@@ -55,7 +54,16 @@ jobs:
 
       - name: Build APK
         run: |
-          gradle -p "$PROJECT_DIR" assembleDebug --stacktrace
+          cat > force-java17.gradle <<'EOF'
+          allprojects {
+              tasks.withType(org.gradle.api.tasks.compile.JavaCompile).configureEach {
+                  sourceCompatibility = JavaVersion.VERSION_17.toString()
+                  targetCompatibility = JavaVersion.VERSION_17.toString()
+              }
+          }
+          EOF
+
+          gradle -I force-java17.gradle -p "$PROJECT_DIR" assembleDebug --stacktrace
 
       - name: Verify APK
         run: |
@@ -68,4 +76,3 @@ jobs:
           name: TONONKIRA-APTM-APK
           path: ${{ env.PROJECT_DIR }}/app/build/outputs/apk/debug/*.apk
           if-no-files-found: error
-          
