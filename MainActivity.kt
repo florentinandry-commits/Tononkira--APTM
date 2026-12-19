@@ -679,4 +679,124 @@ class MainActivity : AppCompatActivity() {
         } catch (_: Exception) {
             Toast.makeText(
                 this,
-               
+                               "Tsy nahita application afaka mamaky PDF.",
+                Toast.LENGTH_LONG
+            ).show()
+        }
+    }
+
+    private fun runOcr(uri: Uri) {
+        try {
+            val image = InputImage.fromFilePath(this, uri)
+            val recognizer = TextRecognition.getClient(
+                TextRecognizerOptions.DEFAULT_OPTIONS
+            )
+
+            recognizer.process(image)
+                .addOnSuccessListener { result ->
+                    val lyrics = result.text.trim()
+
+                    if (lyrics.isBlank()) {
+                        Toast.makeText(this, "Tsy nahitana soratra.", Toast.LENGTH_LONG).show()
+                    } else {
+                        editSong(
+                            Song(
+                                id = System.currentTimeMillis(),
+                                title = "Hira vaovao",
+                                lyrics = lyrics
+                            )
+                        )
+                    }
+                    recognizer.close()
+                }
+                .addOnFailureListener {
+                    recognizer.close()
+                    Toast.makeText(this, "Tsy nahomby ny famakiana sary.", Toast.LENGTH_LONG).show()
+                }
+        } catch (_: Exception) {
+            Toast.makeText(this, "Tsy afaka manokatra ilay sary.", Toast.LENGTH_LONG).show()
+        }
+    }
+
+    private fun importDocx(uri: Uri) {
+        try {
+            val input = contentResolver.openInputStream(uri)
+                ?: throw Exception("Tsy afaka mamaky ilay fichier.")
+
+            val bytes = input.use { it.readBytes() }
+            val zip = ZipInputStream(ByteArrayInputStream(bytes))
+            var documentXml: String? = null
+
+            zip.use { stream ->
+                var entry = stream.nextEntry
+                while (entry != null) {
+                    if (entry.name == "word/document.xml") {
+                        documentXml = stream.readBytes().toString(Charsets.UTF_8)
+                        break
+                    }
+                    stream.closeEntry()
+                    entry = stream.nextEntry
+                }
+            }
+
+            if (documentXml == null) {
+                throw Exception("Tsy nahitana soratra Word.")
+            }
+
+            val factory = DocumentBuilderFactory.newInstance()
+            factory.setFeature("http://apache.org/xml/features/disallow-doctype-decl", true)
+            factory.setFeature("http://xml.org/sax/features/external-general-entities", false)
+            factory.setFeature("http://xml.org/sax/features/external-parameter-entities", false)
+
+            val document = factory.newDocumentBuilder().parse(
+                ByteArrayInputStream(documentXml!!.toByteArray(Charsets.UTF_8))
+            )
+
+            val paragraphs = document.getElementsByTagName("w:p")
+            val lines = mutableListOf<String>()
+
+            for (i in 0 until paragraphs.length) {
+                val paragraph = paragraphs.item(i)
+                val line = StringBuilder()
+
+                fun collectText(node: org.w3c.dom.Node) {
+                    if (node.nodeType == org.w3c.dom.Node.ELEMENT_NODE &&
+                        (node.localName == "t" || node.nodeName == "w:t")
+                    ) {
+                        line.append(node.textContent)
+                    } else {
+                        val children = node.childNodes
+                        for (j in 0 until children.length) {
+                            collectText(children.item(j))
+                        }
+                    }
+                }
+
+                val children = paragraph.childNodes
+                for (j in 0 until children.length) {
+                    collectText(children.item(j))
+                }
+                lines.add(line.toString())
+            }
+
+            val lyrics = lines.joinToString("\n").trim()
+            if (lyrics.isBlank()) {
+                throw Exception("Tsy misy tononkira azo alaina.")
+            }
+
+            editSong(
+                Song(
+                    id = System.currentTimeMillis(),
+                    title = "Hira vaovao",
+                    lyrics = lyrics
+                )
+            )
+        } catch (e: Exception) {
+            Toast.makeText(
+                this,
+                "Tsy nahomby ny fampidirana Word: ${e.message}",
+                Toast.LENGTH_LONG
+            ).show()
+        }
+    }
+}
