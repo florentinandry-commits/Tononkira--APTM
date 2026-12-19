@@ -31,7 +31,7 @@ jobs:
           mkdir -p source
           unzip -o -q TONONKIRA_APTM_source_v2.zip -d source
 
-          SETTINGS_FILE=$(find source -type f \( -name settings.gradle -o -name settings.gradle.kts \) -print -quit)
+          SETTINGS_FILE=$(find source -type f | grep -E '/settings\.gradle(\.kts)?$' | head -n 1)
 
           if [ -z "$SETTINGS_FILE" ]; then
             echo "ERROR: settings.gradle introuvable"
@@ -42,18 +42,20 @@ jobs:
           echo "PROJECT_DIR=$PROJECT_DIR" >> "$GITHUB_ENV"
           echo "Projet: $PROJECT_DIR"
 
-      - name: Force Java and Kotlin JVM 1.8
+      - name: Align Java and Kotlin JVM targets
         run: |
-          cat > "$GITHUB_WORKSPACE/force-jvm8.gradle" <<'EOF'
-          gradle.projectsEvaluated {
-              allprojects {
-                  tasks.withType(org.gradle.api.tasks.compile.JavaCompile).configureEach {
-                      sourceCompatibility = "1.8"
-                      targetCompatibility = "1.8"
+          cat > "$GITHUB_WORKSPACE/align-jvm.gradle" <<'EOF'
+          gradle.allprojects { project ->
+              project.tasks.configureEach { task ->
+                  def taskType = task.class.name
+
+                  if (taskType.contains("JavaCompile")) {
+                      task.sourceCompatibility = "17"
+                      task.targetCompatibility = "17"
                   }
 
-                  tasks.withType(org.jetbrains.kotlin.gradle.tasks.KotlinCompile).configureEach {
-                      kotlinOptions.jvmTarget = "1.8"
+                  if (taskType.contains("KotlinCompile")) {
+                      task.kotlinOptions.jvmTarget = "17"
                   }
               }
           }
@@ -61,7 +63,7 @@ jobs:
 
       - name: Build APK
         run: |
-          gradle -I "$GITHUB_WORKSPACE/force-jvm8.gradle" \
+          gradle -I "$GITHUB_WORKSPACE/align-jvm.gradle" \
             -p "$PROJECT_DIR" assembleDebug --stacktrace
 
       - name: Verify APK
