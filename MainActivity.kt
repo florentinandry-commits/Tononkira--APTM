@@ -1,4 +1,3 @@
-
 package mg.aptm.tononkira
 
 import android.app.Activity
@@ -121,15 +120,12 @@ class MainActivity : AppCompatActivity() {
         }
 
         header.addView(text("A.P.T.M.", 13f, gold, true))
-
         header.addView(
             text("TONONKIRA", 29f, Color.WHITE, true).apply {
                 setPadding(0, 5, 0, 3)
             }
         )
-
         header.addView(text("Tranombokin-kira", 16f, gold, true))
-
         header.addView(
             text("Mitahiry • Mamaky • Mampiseho", 13f, Color.LTGRAY)
                 .apply { setPadding(0, 12, 0, 0) }
@@ -201,6 +197,19 @@ class MainActivity : AppCompatActivity() {
                 ViewGroup.LayoutParams.WRAP_CONTENT
             ).apply {
                 topMargin = 15
+            }
+        )
+
+        // HIRA IOMBONANA
+        main.addView(
+            button("♫   HIRA IOMBONANA", green) {
+                showSharedSongs()
+            },
+            LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT,
+                ViewGroup.LayoutParams.WRAP_CONTENT
+            ).apply {
+                topMargin = 9
             }
         )
 
@@ -294,6 +303,60 @@ class MainActivity : AppCompatActivity() {
     private fun space(width: Int): View {
         return View(this).apply {
             layoutParams = LinearLayout.LayoutParams(width, 1)
+        }
+    }
+
+    // Maka ireo hira neken'ny administrateur ao Supabase
+    private fun showSharedSongs() {
+        val loading = AlertDialog.Builder(this)
+            .setTitle("HIRA IOMBONANA")
+            .setMessage("Mitady ireo hira neken'ny administrateur...")
+            .setCancelable(false)
+            .create()
+
+        loading.show()
+
+        SupabaseApi.getApprovedSongs { songs, error ->
+            if (isFinishing || isDestroyed) {
+                if (loading.isShowing) loading.dismiss()
+                return@getApprovedSongs
+            }
+
+            if (loading.isShowing) loading.dismiss()
+
+            if (error != null) {
+                Toast.makeText(
+                    this@MainActivity,
+                    "Tsy afaka naka hira iombonana: $error",
+                    Toast.LENGTH_LONG
+                ).show()
+                return@getApprovedSongs
+            }
+
+            if (songs.isNullOrEmpty()) {
+                AlertDialog.Builder(this@MainActivity)
+                    .setTitle("HIRA IOMBONANA")
+                    .setMessage("Mbola tsy misy hira neken'ny administrateur.")
+                    .setPositiveButton("Akatona", null)
+                    .show()
+                return@getApprovedSongs
+            }
+
+            val titles = songs.map { it.title }.toTypedArray()
+
+            AlertDialog.Builder(this@MainActivity)
+                .setTitle("HIRA IOMBONANA")
+                .setItems(titles) { _, position ->
+                    val selected = songs[position]
+                    val song = Song(
+                        id = 0L,
+                        title = selected.title,
+                        lyrics = selected.lyrics
+                    )
+                    showLyrics(song)
+                }
+                .setNegativeButton("Akatona", null)
+                .show()
         }
     }
 
@@ -432,13 +495,11 @@ class MainActivity : AppCompatActivity() {
         }
     }
 
-    // FAMAKIANA TONONKIRA - FANITSANA LAYOUT PARAMS
     private fun showLyrics(song: Song) {
         val content = TextView(this).apply {
             text = song.lyrics.ifBlank {
                 "Tsy mbola misy tononkira."
             }
-
             textSize = 20f
             setTextColor(Color.BLACK)
             setBackgroundColor(Color.WHITE)
@@ -451,7 +512,6 @@ class MainActivity : AppCompatActivity() {
         val body = ScrollView(this).apply {
             setBackgroundColor(Color.WHITE)
             isFillViewport = true
-
             addView(
                 content,
                 FrameLayout.LayoutParams(
@@ -787,7 +847,6 @@ class MainActivity : AppCompatActivity() {
                         line.append(node.textContent)
                     } else {
                         val childNodes = node.childNodes
-
                         for (j in 0 until childNodes.length) {
                             collectText(childNodes.item(j))
                         }
